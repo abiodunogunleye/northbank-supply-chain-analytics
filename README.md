@@ -74,6 +74,7 @@ The warehouse was simulated day by day (orders arrive, staff pick and dispatch t
 - Dates are ISO format (`YYYY-MM-DD`). Blank means no value.
 - Some blanks are legitimate: orders not yet dispatched or delivered, and POs not yet received at the end of the period.
 - The files are exports from operational systems, so treat them the way you would treat real data. Check them before you trust them.
+- Answer key: expected_results.py gives a backlog of 257 on 2026-10-25 (266 before dispatch dates were blanked; 2 orders unknown).
 
 ## Suggested questions
 
