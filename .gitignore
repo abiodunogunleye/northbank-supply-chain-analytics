@@ -19,6 +19,10 @@ temp/
 # Database files
 *.db
 
+# Secrets
+.env
+n8n/.env
+
 # OS / editor
 .DS_Store
 Thumbs.db
