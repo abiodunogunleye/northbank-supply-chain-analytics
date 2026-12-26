@@ -1,0 +1,42 @@
+# PostgreSQL for the Warehouse Exception Manager.
+#
+# Run from the repo root on the VPS:
+#   docker compose -f n8n/docker-compose.postgres.yml up -d
+#
+# Compose reads n8n/.env (copy n8n/.env.example). The container joins your
+# existing n8n Docker network, so n8n reaches it at host "wem-db", port 5432.
+# No port is published on the host.
+#
+# On first start, the scripts in n8n/sql/ create the schema and load the CSVs
+# from data/ (mounted read-only). They only run when the data volume is empty.
+
+services:
+  wem-db:
+    image: postgres:16
+    container_name: wem-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${WEM_DB_NAME:-wem}
+      POSTGRES_USER: ${WEM_DB_ADMIN_USER:-wem}
+      POSTGRES_PASSWORD: ${WEM_DB_ADMIN_PASSWORD:?Set WEM_DB_ADMIN_PASSWORD in n8n/.env}
+      WEM_N8N_PASSWORD: ${WEM_N8N_PASSWORD:?Set WEM_N8N_PASSWORD in n8n/.env}
+      TZ: Europe/London
+    volumes:
+      - ../data:/import:ro
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - wem-db-data:/var/lib/postgresql/data
+    networks:
+      - n8n
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  n8n:
+    external: true
+    name: ${N8N_NETWORK:?Set N8N_NETWORK in n8n/.env (see: docker network ls)}
+
+volumes:
+  wem-db-data:
